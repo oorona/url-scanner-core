@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "urlscanner"
+version = "1.0.0"
+description = "Async URL security scanner using Google Gemini for LLM assessments"
+requires-python = ">=3.10"
+dependencies = [
+    "google-genai>=1.0.0",
+    "pyyaml>=6.0",
+    "dnspython",
+    "python-whois",
+    "playwright>=1.30",
+    "tldextract",
+    "cryptography>=42.0",
+    "redis>=5.0.0",
+    "aiohttp",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/urlscanner"]

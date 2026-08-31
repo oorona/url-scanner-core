@@ -1,0 +1,108 @@
+# analysis_pipeline_config.yaml
+
+# LLM settings for OpenAI-compatible APIs
+# The library no longer reads environment variables. Configuration is passed during initialization.
+llm_settings:
+  # This path is appended to the base URL provided during initialization.
+  # For OpenAI and many proxies, this is the standard path.
+  api_url_path: "/v1/chat/completions"
+  
+  # Default temperature for the LLM. Can be overridden if needed.
+  default_temperature: 0.1
+
+default_step_system_prompt_file: "default_step_system_prompt.txt"
+
+# Registered domains whose WHOIS/DNS/SSL reputation belongs to the hosting
+# provider, not to whoever operates a given subdomain/path. Reputation of
+# these domains must NOT be credited to URLs hosted under them.
+shared_hosting_domains:
+  - netsolhost.com
+  - blogspot.com
+  - wordpress.com
+  - weebly.com
+  - weeblysite.com
+  - wixsite.com
+  - godaddysites.com
+  - square.site
+  - github.io
+  - gitlab.io
+  - pages.dev
+  - workers.dev
+  - r2.dev
+  - netlify.app
+  - vercel.app
+  - web.app
+  - firebaseapp.com
+  - appspot.com
+  - herokuapp.com
+  - glitch.me
+  - repl.co
+  - onrender.com
+  - surge.sh
+  - neocities.org
+  - 000webhostapp.com
+  - awardspace.com
+  - infinityfreeapp.com
+  - duckdns.org
+  - no-ip.com
+  - dynv6.net
+  - webador.com
+  - carrd.co
+  - mystrikingly.com
+  - godaddy.com
+  - sharepoint.com
+  - blob.core.windows.net
+  - s3.amazonaws.com
+  - storage.googleapis.com
+
+playwright_settings:
+  enable_assessment_step: false # Overall toggle for Playwright in pipeline
+  enable_for_final_report_if_scam: true
+  timeout_seconds: 25
+
+analysis_steps:
+  - step_name: "reachability_check"
+    enabled: true
+    data_source_method: "check_url_reachability"
+    scope: "url"
+    execution_modes: ["domain", "full_url"] # Always run for the specific URL
+
+  - step_name: "url_string_assessment"
+    enabled: true
+    data_source_method: "_get_raw_url_for_llm"
+    prompt_file: "url_string_assessment_prompt.txt"
+    scope: "url"
+    execution_modes: ["full_url"] # Only for full_url mode
+
+  - step_name: "dns_records_assessment"
+    enabled: true
+    data_source_method: "check_dns_records"
+    prompt_file: "dns_records_assessment_prompt.txt"
+    scope: "domain"
+    execution_modes: ["domain", "full_url"] # Always run for domain
+
+  - step_name: "whois_info_assessment"
+    enabled: true
+    data_source_method: "check_whois_information"
+    prompt_file: "whois_info_assessment_prompt.txt"
+    scope: "domain"
+    execution_modes: ["domain", "full_url"] # Always run for domain
+
+  - step_name: "ssl_certificate_assessment"
+    enabled: true
+    data_source_method: "check_ssl_certificate"
+    prompt_file: "ssl_certificate_assessment_prompt.txt"
+    scope: "domain"
+    execution_modes: ["domain", "full_url"] # Always run for domain
+
+  - step_name: "page_content_assessment"
+    # This step's enablement is also tied to playwright_settings.enable_assessment_step
+    # If playwright_settings.enable_assessment_step is false, this step won't run regardless of execution_modes.
+    enabled_config_key: "playwright_settings.enable_assessment_step"
+    data_source_method: "extract_page_elements"
+    prompt_file: "page_content_assessment_prompt.txt"
+    scope: "url"
+    execution_modes: ["full_url"] # Only for full_url mode when playwright is enabled
+
+final_assessment_llm:
+  prompt_file: "final_decider_assessment_prompt.txt"
