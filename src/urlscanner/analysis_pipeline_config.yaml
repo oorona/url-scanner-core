@@ -1,13 +1,9 @@
 # analysis_pipeline_config.yaml
 
-# LLM settings for OpenAI-compatible APIs
-# The library no longer reads environment variables. Configuration is passed during initialization.
+# LLM settings. The Gemini API key and model are passed to AsyncURLAnalyzer
+# at construction (GeminiURLScanner falls back to GEMINI_API_KEY / GEMINI_MODEL).
 llm_settings:
-  # This path is appended to the base URL provided during initialization.
-  # For OpenAI and many proxies, this is the standard path.
-  api_url_path: "/v1/chat/completions"
-  
-  # Default temperature for the LLM. Can be overridden if needed.
+  # Default temperature for every LLM step.
   default_temperature: 0.1
 
 default_step_system_prompt_file: "default_step_system_prompt.txt"
